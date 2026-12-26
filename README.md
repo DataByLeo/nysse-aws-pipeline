@@ -1,4 +1,4 @@
-# aws-playground-template
+# nysse-aws-pipeline
 Starter for new AWS projects with Terraform: a budget alert, a makefile and a dev container.
 
 ## Use it
