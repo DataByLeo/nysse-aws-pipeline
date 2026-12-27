@@ -41,3 +41,4 @@ The folder name becomes the prefix for resource names. State is stored locally; 
 `examples/lambda-demo` is a small Lambda with a **public** URL:
 `make play DIR=examples/lambda-demo`, then `make quit DIR=examples/lambda-demo`.
 Open `examples/lambda-demo/index.html` and paste the URL to try it.
+Every pull request runs a terraform plan.
