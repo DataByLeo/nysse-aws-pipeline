@@ -9,10 +9,21 @@ export TF_VAR_budget_email="you@example.com"
 ```
 3. Run:
 ```
-make setup   # installs Terraform if missing (Linux x86_64)
-make plan    # preview
-make play    # deploy
-make quit    # destroy, including the budget
+make setup          # installs Terraform if missing (Linux x86_64)
+aws login --remote  # connect to AWS so terraform can interact with it.
+make plan           # preview
+make play           # deploy
+
+
+Cloudshell:
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+BUCKET="s3-nysse-aws-pipeline-${ACCOUNT_ID}-eu-north-1-an"
+aws s3api create-bucket --bucket $BUCKET --region eu-north-1 --bucket-namespace account-regional --create-bucket-configuration LocationConstraint=eu-north-1
+aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
+aws s3api get-bucket-versioning --bucket "$BUCKET"
+# should return "Status": "Enabled"
+
+make quit           # destroy, including the budget
 ```
 The folder name becomes the prefix for resource names. State is stored locally; set up an S3 backend before deploying from CI.
 

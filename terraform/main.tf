@@ -4,6 +4,12 @@ terraform {
   required_providers {
     aws = { source = "hashicorp/aws", version = "~> 6.28" }
   }
+
+  backend "s3" {
+    key          = "nysse/terraform.tfstate"
+    region       = "eu-north-1"
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
@@ -30,5 +36,4 @@ resource "aws_budgets_budget" "monthly" {
     subscriber_email_addresses = [var.budget_email]
   }
 }
-
 # Add your own resources below. Start names with var.project_name.
