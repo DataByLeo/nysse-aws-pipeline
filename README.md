@@ -23,6 +23,16 @@ aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration St
 aws s3api get-bucket-versioning --bucket "$BUCKET"
 # should return "Status": "Enabled"
 
+Codespace:
+BUCKET="s3-nysse-aws-pipeline-$(aws sts get-caller-identity --query Account --output text)-eu-north-1-an"
+terraform -chdir=terraform init -backend-config="bucket=$BUCKET"
+=> yes
+
+Repo Secrets add in Git Settings → Secrets and variables → Actions:
+AWS_ROLE_ARN	output of aws iam get-role --role-name nysse-aws-pipeline-gha-plan --query Role.Arn --output text
+TF_STATE_BUCKET	output of echo $BUCKET
+BUDGET_EMAIL	your email
+
 make quit           # destroy, including the budget
 ```
 The folder name becomes the prefix for resource names. State is stored locally; set up an S3 backend before deploying from CI.

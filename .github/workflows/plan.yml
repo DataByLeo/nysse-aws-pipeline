@@ -1,0 +1,21 @@
+name: plan
+on: pull_request
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      TF_VAR_project_name: nysse-aws-pipeline
+      TF_VAR_budget_email: ${{ secrets.BUDGET_EMAIL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=terraform init -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
+      - run: terraform -chdir=terraform plan
