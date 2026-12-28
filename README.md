@@ -76,9 +76,12 @@ Under **Settings → Secrets and variables → Actions**. Paste the resulting va
 | `BUDGET_EMAIL` | The address used in step 4 |
 
 ### 6. Clean up
+Remove everything, so nothing keeps running when wanting to stop for the day.
+```bash
 make quit           # destroy, including the budget alert and the CI role, so pull request checks fail until the next `make play`. The state bucket and the OIDC provider stay.
 aws logout
 gh codespace delete #Stop/delete codespaces https://github.com/codespaces
+```
 
 ### 7. redeploy new codespace
 Whenever using a new codespace environment and need to connect everything.
