@@ -56,7 +56,7 @@ aws iam create-open-id-connect-provider --url https://token.actions.githubuserco
 ```
 
 ### 4. Initialize and deploy
-Repeat this in every new Codespace. Never commit your email address.
+First time while Shell is still connected, otherwise step 6. Never commit your email address.
 ```bash
 export TF_VAR_budget_email="you@example.com"
 BUCKET="s3-nysse-aws-pipeline-$(aws sts get-caller-identity --query Account --output text)-eu-north-1-an"
@@ -67,12 +67,23 @@ make play   # deploy (applies without asking for confirmation)
 
 ### 5. Add the repository secrets (once)
 Under **Settings → Secrets and variables → Actions**. Paste the resulting values, not the commands.
+# If Using codespaces, also add them to Codespaces, not just Actions
 
 | Secret | Value |
 |---|---|
 | `AWS_ROLE_ARN` | Output of `aws iam get-role --role-name nysse-aws-pipeline-gha-plan --query Role.Arn --output text` |
 | `TF_STATE_BUCKET` | Output of `echo $BUCKET` |
 | `BUDGET_EMAIL` | The address used in step 4 |
+
+### 6. redeploy new codespace
+Whenever using a new codespace environment and need to connect everything.
+```bash
+aws login --remote
+BUCKET="s3-nysse-aws-pipeline-$(aws sts get-caller-identity --query Account --output text)-eu-north-1-an"
+terraform -chdir=terraform init -backend-config="bucket=$BUCKET"
+make plan   
+make play   
+```bash
 
 ## Tear down
 ```bash
@@ -93,3 +104,4 @@ Open `examples/lambda-demo/index.html` and paste the URL to try it.
 
 ## Data source
 Nysse / City of Tampere open data. The timetable dataset is licensed under CC BY 4.0.
+
