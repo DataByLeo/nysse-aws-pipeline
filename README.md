@@ -56,7 +56,7 @@ aws iam create-open-id-connect-provider --url https://token.actions.githubuserco
 ```
 
 ### 4. Initialize and deploy
-First time while Shell is still connected, otherwise step 6. Never commit your email address.
+First time while Shell is still connected, otherwise step 7. Never commit your email address.
 ```bash
 export TF_VAR_budget_email="you@example.com"
 BUCKET="s3-nysse-aws-pipeline-$(aws sts get-caller-identity --query Account --output text)-eu-north-1-an"
@@ -75,21 +75,20 @@ Under **Settings → Secrets and variables → Actions**. Paste the resulting va
 | `TF_STATE_BUCKET` | Output of `echo $BUCKET` |
 | `BUDGET_EMAIL` | The address used in step 4 |
 
-### 6. redeploy new codespace
+### 6. Clean up
+make quit           # destroy, including the budget alert and the CI role, so pull request checks fail until the next `make play`. The state bucket and the OIDC provider stay.
+aws logout
+gh codespace delete #Stop/delete codespaces https://github.com/codespaces
+
+### 7. redeploy new codespace
 Whenever using a new codespace environment and need to connect everything.
 ```bash
 aws login --remote
 BUCKET="s3-nysse-aws-pipeline-$(aws sts get-caller-identity --query Account --output text)-eu-north-1-an"
 terraform -chdir=terraform init -backend-config="bucket=$BUCKET"
-make plan   
-make play   
-```bash
-
-## Tear down
-```bash
-make quit
+make plan
+make play
 ```
-This removes everything Terraform manages, including the budget alert and the CI role, so pull request checks fail until the next `make play`. The state bucket and the OIDC provider stay.
 
 ## Cost
 A budget sends an email once the account's actual monthly spend exceeds 5 USD. It is an alert, not a spending limit.
@@ -104,4 +103,3 @@ Open `examples/lambda-demo/index.html` and paste the URL to try it.
 
 ## Data source
 Nysse / City of Tampere open data. The timetable dataset is licensed under CC BY 4.0.
-
