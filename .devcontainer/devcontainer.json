@@ -9,5 +9,8 @@
     "vscode": {
       "extensions": ["hashicorp.terraform", "ms-python.python", "GitHub.copilot"]
     }
+  },
+  "remoteEnv": {
+  "TF_VAR_budget_email": "${localEnv:BUDGET_EMAIL}"
   }
 }
