@@ -36,4 +36,9 @@ resource "aws_budgets_budget" "monthly" {
     subscriber_email_addresses = [var.budget_email]
   }
 }
-# Add your own resources below. Start names with var.project_name.
+
+# Bucket for the Nysse Data to arrive
+resource "aws_s3_bucket" "landing-zone" {
+  bucket  = "nysse-aws-pipeline-raw-${data.aws_caller_identity.me.account_id}-eu-north-1-an"
+  bucket_namespace = "account-regional"
+}
