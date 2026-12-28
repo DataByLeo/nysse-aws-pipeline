@@ -2,7 +2,7 @@
 
 A data engineering project on AWS, built with Terraform: collect live bus positions from Tampere (Nysse), store them, query them and show them on a dashboard.
 
-**Status:** the foundation is in place (remote state, budget alert, `terraform plan` on every pull request). No bus data is collected yet.
+**Status:** the foundation is in place (remote state, budget alert, `terraform plan` on every pull request) and the bucket for raw data is defined. No bus data is collected yet.
 
 ## Planned architecture
 ```
@@ -12,7 +12,7 @@ EventBridge Scheduler -> Lambda -> S3 (raw) -> Parquet -> Athena -> dashboard
 | Stage | Done when | Status |
 |---|---|---|
 | 0. Foundation | A pull request shows a `terraform plan` | Done |
-| 1. Ingest | A raw vehicle-position file lands in S3 | Next |
+| 1. Ingest | A raw vehicle-position file lands in S3 | In progress |
 | 2. Schedule | Files arrive regularly, with an alert when they stop | |
 | 3. Logging | A failed run can be explained from the logs alone | |
 | 4. Query | Athena answers "which line runs latest?" | |
@@ -21,11 +21,10 @@ EventBridge Scheduler -> Lambda -> S3 (raw) -> Parquet -> Athena -> dashboard
 ## Repository layout
 | Path | Content |
 |---|---|
-| `terraform/` | AWS resources: budget alert and the read-only role for CI |
+| `terraform/` | AWS resources: budget alert, raw data bucket and the read-only role for CI |
 | `.github/workflows/plan.yml` | Runs `terraform plan` on pull requests, logging in via OIDC (no stored AWS keys) |
 | `.devcontainer/` | Codespaces setup with Terraform and the AWS CLI |
 | `makefile` | Shortcuts for plan, deploy and destroy |
-| `examples/lambda-demo/` | Small Lambda demo from the project template |
 
 ## Setup
 Commands run in a GitHub Codespace unless stated otherwise.
@@ -67,7 +66,7 @@ make play   # deploy (applies without asking for confirmation)
 
 ### 5. Add the repository secrets (once)
 Under **Settings → Secrets and variables → Actions**. Paste the resulting values, not the commands.
-# If Using codespaces, also add them to Codespaces, not just Actions
+If you use Codespaces, also add `BUDGET_EMAIL` as a Codespaces secret, not only as an Actions secret.
 
 | Secret | Value |
 |---|---|
@@ -79,6 +78,7 @@ Under **Settings → Secrets and variables → Actions**. Paste the resulting va
 Remove everything, so nothing keeps running when wanting to stop for the day.
 ```bash
 make quit           # destroy, including the budget alert and the CI role, so pull request checks fail until the next `make play`. The state bucket and the OIDC provider stay.
+                    # Fails on the raw data bucket if it contains files (on purpose, to protect the data).
 aws logout
 gh codespace delete #Stop/delete codespaces https://github.com/codespaces
 ```
@@ -87,6 +87,7 @@ gh codespace delete #Stop/delete codespaces https://github.com/codespaces
 Whenever using a new codespace environment and need to connect everything.
 ```bash
 aws login --remote
+export TF_VAR_budget_email="you@example.com"   # not needed with the Codespaces secret
 BUCKET="s3-nysse-aws-pipeline-$(aws sts get-caller-identity --query Account --output text)-eu-north-1-an"
 terraform -chdir=terraform init -backend-config="bucket=$BUCKET"
 make plan
@@ -98,11 +99,6 @@ A budget sends an email once the account's actual monthly spend exceeds 5 USD. I
 
 ## Reusing this repository
 The trust policy in `terraform/github.tf` only accepts pull requests from this repository. Change the `sub` value, and the bucket names, before using it elsewhere.
-
-## Example
-`examples/lambda-demo` is a small Lambda with a **public** URL (no authentication):
-`make play DIR=examples/lambda-demo`, then `make quit DIR=examples/lambda-demo`.
-Open `examples/lambda-demo/index.html` and paste the URL to try it.
 
 ## Data source
 Nysse / City of Tampere open data. The timetable dataset is licensed under CC BY 4.0.

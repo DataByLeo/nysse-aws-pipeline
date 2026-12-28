@@ -2,7 +2,7 @@ terraform {
   required_version = ">= 1.10"
 
   required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 6.28" }
+    aws = { source = "hashicorp/aws", version = "~> 6.37" }
   }
 
   backend "s3" {
@@ -39,6 +39,6 @@ resource "aws_budgets_budget" "monthly" {
 
 # Bucket for the Nysse Data to arrive
 resource "aws_s3_bucket" "landing-zone" {
-  bucket  = "nysse-aws-pipeline-raw-${data.aws_caller_identity.me.account_id}-eu-north-1-an"
+  bucket           = "nysse-aws-pipeline-raw-${data.aws_caller_identity.me.account_id}-eu-north-1-an"
   bucket_namespace = "account-regional"
 }
