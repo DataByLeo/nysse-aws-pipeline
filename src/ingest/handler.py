@@ -1,4 +1,5 @@
 import urllib.request #Needed to fetch data from URL
+import urllib.error #Needed to handle errors when fetching data from URL
 from google.transit import gtfs_realtime_pb2 #Needed to parse GTFS-RT data from Protobuf format
 
 #URL of Nysse GTFS-RT vehicle positions
