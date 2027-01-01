@@ -2,9 +2,7 @@ import urllib.request #Needed to fetch data from URL
 from google.transit import gtfs_realtime_pb2 #Needed to parse GTFS-RT data from Protobuf format
 
 #URL of Nysse GTFS-RT vehicle positions
-#URL='http://data.itsfactory.fi/journeys/api/1/gtfs-rt/vehicle-positions'
 URL='http://data.itsfactory.fi/journeys/api/1/gtfs-rt/vehicle-positions'
-
 
 # Custom User-Agent since otherwise 'HTTP Error 403: Forbidden'
 request = urllib.request.Request(URL, headers={'User-Agent': 'nysse-aws-pipeline/0.1'})
@@ -18,10 +16,7 @@ except urllib.error.URLError as e:
     print("Error details:", e)
     busdata = None
 
-
 if busdata:
-    #print(busdata)
-    #print("length of busdata:", len(busdata))
     # Decode the GTFS-RT Protobuf data into a FeedMessage object
     feed = gtfs_realtime_pb2.FeedMessage()
     feed.ParseFromString(busdata)
